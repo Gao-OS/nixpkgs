@@ -48,16 +48,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1794498919,
-        "narHash": "sha256-j2OHSvv9v2ZFF9qIjokUuHV7ChVew2kRAnNQmeyYlJ4=",
+        "lastModified": 1795971603,
+        "narHash": "sha256-DfOLL99QxsX/SnWJCnQSuQjgG2lXPHgH/uyo5Yh+qeQ=",
         "owner": "gsmlg-dev",
         "repo": "secrethub",
-        "rev": "2e7674dc03b5bd08b4b811539358349919fce1c5",
+        "rev": "65391bfa496cb887cc46a3a8385fa34ebff9379d",
         "type": "github"
       },
       "original": {
         "owner": "gsmlg-dev",
-        "ref": "v1.0.0-rc.33",
+        "ref": "v1.0.0-rc.35",
         "repo": "secrethub",
         "type": "github"
       }

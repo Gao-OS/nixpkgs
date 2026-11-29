@@ -15,18 +15,18 @@
     if stdenv.hostPlatform.system == "x86_64-linux"
     then {
       name = "linux-amd64";
-      hash = "sha256-OSkP0J2BCy7IsNypKhrwXbocakwn8D61tl3SC1s4LUY=";
+      hash = "sha256-wkDa8hLUpK9XYZ7JrNA5zbHkCh96CVRuVxRDdR/wwNU=";
     }
     else if stdenv.hostPlatform.system == "aarch64-linux"
     then {
       name = "linux-arm64";
-      hash = "sha256-b+N8F9gU3DBvgfu/iqFde8XWVg5CfXV7HcaeRHzg0RQ=";
+      hash = "sha256-ZbqHacoNG6ymf5bhQuIOBa+dL/HxG4QrwPGgZ4sw+Qo=";
     }
     else throw "Unsupported platform: ${stdenv.hostPlatform.system}";
 in
   stdenv.mkDerivation rec {
     pname = "secrethub-agent";
-    version = "1.0.0-rc.33";
+    version = "1.0.0-rc.35";
 
     # Upstream Elixir release tarball (bundled ERTS), patched for the Nix store.
     src = fetchurl {
