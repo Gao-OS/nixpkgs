@@ -69,3 +69,17 @@ jobs:
       - uses: DeterminateSystems/magic-nix-cache-action@v8
       - name: Build code-server-latest
         run: nix build .#code-server-latest
+
+  build-backplane-host-agent:
+    name: Build and start Host Agent (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@v14
+      - name: Build and probe the release on loopback
+        run: |
+          package=$(nix build --no-link --print-out-paths -L .#backplane-host-agent)
+          bash pkgs/backplane-host-agent/smoke-test.sh "$package/bin/host_agent" "$(jq -r .version pkgs/backplane-host-agent/release.json)"

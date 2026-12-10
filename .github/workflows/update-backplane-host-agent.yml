@@ -1,0 +1,88 @@
+name: Update Backplane Host Agent
+
+on:
+  schedule:
+    - cron: "37 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-backplane-host-agent
+  cancel-in-progress: false
+
+env:
+  PIN: pkgs/backplane-host-agent/release.json
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      release: ${{ steps.candidate.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: candidate
+        name: Verify release archives and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release=$(python3 scripts/update-backplane-host-agent.py)
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.release != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: x86_64-linux
+            runner: ubuntu-24.04
+          - system: aarch64-linux
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@v14
+      - name: Build candidate package
+        env:
+          RELEASE: ${{ needs.prepare.outputs.release }}
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          jq . <<< "$RELEASE" > "$PIN"
+          package=$(nix build --no-link --print-out-paths --no-write-lock-file ".#packages.$SYSTEM.backplane-host-agent")
+          bash pkgs/backplane-host-agent/smoke-test.sh "$package/bin/host_agent" "$(jq -r .version "$PIN")"
+
+  pull-request:
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the tested metadata
+        env:
+          RELEASE: ${{ needs.prepare.outputs.release }}
+        run: |
+          if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "main advanced during validation. Rerun against the new revision." >&2
+            exit 1
+          fi
+          jq . <<< "$RELEASE" > "$PIN"
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          base: main
+          branch: update/backplane-host-agent
+          add-paths: pkgs/backplane-host-agent/release.json
+          commit-message: "feat(backplane-host-agent): update to ${{ fromJSON(needs.prepare.outputs.release).version }}"
+          title: "feat(backplane-host-agent): update to ${{ fromJSON(needs.prepare.outputs.release).version }}"
+          body: |
+            Verified both Linux release checksums and built the package on x86_64-linux and aarch64-linux.
+
+            [Backplane release notes](https://github.com/gsmlg-opt/backplane/releases/tag/v${{ fromJSON(needs.prepare.outputs.release).version }})
+          delete-branch: true
