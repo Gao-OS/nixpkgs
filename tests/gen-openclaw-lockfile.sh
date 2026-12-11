@@ -51,7 +51,8 @@ EOF
 }
 EOF
 
-  git -C "$repo" add package.json extensions/example/package.json
+  echo 'min-release-age-exclude[]=@openai/codex' > "$repo/.npmrc"
+  git -C "$repo" add package.json extensions/example/package.json .npmrc
   git -C "$repo" commit -qm "fixture"
   git -C "$repo" tag "v${version}"
 }
@@ -112,6 +113,16 @@ if grep -R '"workspace:' package.json >/dev/null; then
   echo 'npm error Unsupported URL Type "workspace:": workspace:*' >&2
   exit 1
 fi
+
+# The release cooldown must still exempt both Codex and the matching AI release.
+grep -Fxq 'min-release-age-exclude[]=@openai/codex' .npmrc
+grep -Fxq 'min-release-age-exclude[]=@openclaw/ai' .npmrc
+for arg in "$@"; do
+  if [[ "$arg" == --min-release-age-exclude* ]]; then
+    echo 'CLI cooldown exclusions override the project list' >&2
+    exit 1
+  fi
+done
 
 python3 - <<'PY'
 import json
@@ -389,6 +400,25 @@ test_workdir_environment_cannot_delete_arbitrary_path() {
     fail "generator deleted an arbitrary OPENCLAW_WORKDIR path"
 }
 
+test_bundled_openclaw_id_protocol_is_not_installed() {
+  local case_dir="${TMP_ROOT}/bundled-id-protocol"
+  local repo="${case_dir}/source"
+  local tarball="${case_dir}/openclaw-2026.12.8.tgz"
+
+  mkdir -p "$case_dir"
+  create_source_repo "$repo" "2026.12.8" "@openclaw/openclaw-id-protocol"
+  create_npm_tarball "$tarball" "2026.12.8"
+  create_mock_npm "${case_dir}/bin"
+
+  run_generator \
+    "2026.12.8" "$repo" "$tarball" "${case_dir}/work" "${case_dir}/dest" "${case_dir}/bin" \
+    >/dev/null || fail "generator rejected the bundled OpenClaw ID protocol"
+
+  jq -e '.packages[""].dependencies |
+    (has("@openclaw/openclaw-id-protocol") | not) and .["external-package"] == "1.2.3"' \
+    "${case_dir}/dest/package-lock.json" >/dev/null || fail "unexpected ID extension dependencies"
+}
+
 test_numeric_publish_revision_uses_base_source_tag
 test_exact_source_tag_takes_precedence
 test_base_source_tag_version_must_match
@@ -396,5 +426,6 @@ test_remote_query_errors_do_not_trigger_fallback
 test_published_manifest_replaces_workspace_dependencies
 test_unknown_runtime_workspace_dependency_fails
 test_bundled_workboard_workspace_dependencies_are_not_installed
+test_bundled_openclaw_id_protocol_is_not_installed
 test_workdir_environment_cannot_delete_arbitrary_path
 echo "PASS: gen-openclaw-lockfile"

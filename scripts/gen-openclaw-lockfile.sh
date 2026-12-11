@@ -129,10 +129,13 @@ if root.get("version") != version:
 all_deps = dict(root.get("dependencies", {}))
 added = []
 skipped = []
-# Workboard's published JS inlines these workspace modules; its manifest still
-# retains the source workspace:* declarations. They need no npm installation.
-# Keep this list explicit so an unknown workspace dependency still fails.
-bundled_workspace_deps = {"@openclaw/gateway-protocol", "@openclaw/workboard-contract"}
+# Published extension bundles include these modules, but their manifests retain
+# the workspace:* declarations. Keep unknown workspace dependencies fatal.
+bundled_workspace_deps = {
+    "@openclaw/gateway-protocol",
+    "@openclaw/openclaw-id-protocol",
+    "@openclaw/workboard-contract",
+}
 
 for pkg_json in sorted(glob.glob("extensions/*/package.json")):
     with open(pkg_json) as f:
@@ -188,10 +191,10 @@ echo "==> Running npm install --package-lock-only..."
 rm -f npm-shrinkwrap.json
 # Match the package build flags. OpenClaw can ship extension dependencies whose
 # peer ranges lag the versions selected by the release package metadata.
-# The source checkout's npm cooldown must allow the matching published AI
-# package when generating a lockfile for a new OpenClaw release.
-npm install --package-lock-only --package-lock=true --ignore-scripts --legacy-peer-deps \
-  --min-release-age-exclude=@openclaw/ai
+# Add the matching AI release to the checkout's cooldown exceptions. Passing
+# this on the command line replaces upstream's exclusions for Codex packages.
+printf '\nmin-release-age-exclude[]=@openclaw/ai\n' >> .npmrc
+npm install --package-lock-only --package-lock=true --ignore-scripts --legacy-peer-deps
 
 if [ ! -f package-lock.json ]; then
   echo "::error::npm did not generate package-lock.json"
