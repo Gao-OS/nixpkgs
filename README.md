@@ -4,7 +4,7 @@ Custom package collection for GaoOS, providing additional packages and tools not
 
 ## Available Packages
 
-- **backplane-host-agent**: Backplane Host Agent for Linux x86-64 and ARM64. Run `host_agent start` with `BACKPLANE_HOST_AGENT_CONFIG` pointing to the host’s private config. Set `agent.http_port = 4102` and `agent.http_bind = "127.0.0.1"` for release services. The Update Backplane Host Agent workflow refreshes the pinned release.
+- **backplane-host-agent**: Backplane Host Agent for Linux x86-64, Linux ARM64 and Apple Silicon. Run `host_agent start` with `BACKPLANE_HOST_AGENT_CONFIG` pointing to the host’s private config. Set `agent.http_port = 4102` and `agent.http_bind = "127.0.0.1"` for release services. The Update Backplane Host Agent workflow refreshes the pinned release.
 - **caddy-with-plugins**: Caddy web server with custom plugins from gsmlg-dev Foundation
 - **code-server-latest**: VS Code running on a remote server (v4.115.0)
 - **pmbootstrap-new**: Tool to develop and install postmarketOS (v3.6.0)

@@ -42,6 +42,8 @@ jobs:
             runner: ubuntu-24.04
           - system: aarch64-linux
             runner: ubuntu-24.04-arm
+          - system: aarch64-darwin
+            runner: macos-15
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -82,7 +84,7 @@ jobs:
           commit-message: "feat(backplane-host-agent): update to ${{ fromJSON(needs.prepare.outputs.release).version }}"
           title: "feat(backplane-host-agent): update to ${{ fromJSON(needs.prepare.outputs.release).version }}"
           body: |
-            Verified both Linux release checksums and built the package on x86_64-linux and aarch64-linux.
+            Verified release checksums and tested the package on x86_64-linux, aarch64-linux and aarch64-darwin.
 
             [Backplane release notes](https://github.com/gsmlg-opt/backplane/releases/tag/v${{ fromJSON(needs.prepare.outputs.release).version }})
           delete-branch: true

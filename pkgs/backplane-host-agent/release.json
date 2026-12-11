@@ -2,6 +2,7 @@
   "version": "1.10.133",
   "hashes": {
     "linux-x64": "sha256-wMg26uHNb6KiAwX6drSFb7zXq386Mq7Q+lcToorlD9Y=",
-    "linux-arm64": "sha256-NpcFg2a2aYzTOWE6q1MUrUZDP96NGyJgYkWUIpfqypU="
+    "linux-arm64": "sha256-NpcFg2a2aYzTOWE6q1MUrUZDP96NGyJgYkWUIpfqypU=",
+    "macos-arm64": "sha256-gXiSSBUx8n89d/3A0oDkZbOQ/l9V+V9qGNYVUzGPJNo="
   }
 }

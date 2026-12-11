@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPO = "gsmlg-opt/backplane"
 PIN = Path("pkgs/backplane-host-agent/release.json")
-PLATFORMS = ("linux-x64", "linux-arm64")
+PLATFORMS = ("linux-x64", "linux-arm64", "macos-arm64")
 
 
 def version_parts(version):

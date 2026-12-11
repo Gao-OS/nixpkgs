@@ -1,6 +1,7 @@
 {
   lib,
   stdenv,
+  stdenvNoCC,
   fetchurl,
   autoPatchelfHook,
   makeWrapper,
@@ -13,12 +14,20 @@
   zlib,
 }: let
   release = lib.importJSON ./release.json;
-  platform = {
-    x86_64-linux = "linux-x64";
-    aarch64-linux = "linux-arm64";
-  }.${stdenv.hostPlatform.system};
+  buildEnv =
+    if stdenv.hostPlatform.isDarwin
+    then stdenvNoCC
+    else stdenv;
+  platform =
+    {
+      x86_64-linux = "linux-x64";
+      aarch64-linux = "linux-arm64";
+      aarch64-darwin = "macos-arm64";
+    }.${
+      stdenv.hostPlatform.system
+    };
 in
-  stdenv.mkDerivation {
+  buildEnv.mkDerivation {
     pname = "backplane-host-agent";
     inherit (release) version;
     src = fetchurl {
@@ -26,8 +35,8 @@ in
       hash = release.hashes.${platform};
     };
 
-    nativeBuildInputs = [autoPatchelfHook makeWrapper];
-    buildInputs = [ncurses openssl zlib stdenv.cc.cc.lib];
+    nativeBuildInputs = lib.optional stdenv.hostPlatform.isLinux autoPatchelfHook ++ [makeWrapper];
+    buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ncurses openssl zlib stdenv.cc.cc.lib];
     dontConfigure = true;
     dontBuild = true;
     dontStrip = true;
@@ -57,6 +66,6 @@ in
       homepage = "https://github.com/gsmlg-opt/backplane";
       mainProgram = "host_agent";
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode binaryBytecode];
-      platforms = ["x86_64-linux" "aarch64-linux"];
+      platforms = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
     };
   }

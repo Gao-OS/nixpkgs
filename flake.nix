@@ -67,8 +67,9 @@
           default = pkgs.caddy-with-plugins;
         }
         // nixpkgs.lib.optionalAttrs isLinux {
-          inherit (pkgs) backplane-host-agent secrethub-agent;
+          inherit (pkgs) secrethub-agent;
         }
+        // optionalAvailablePackage true "backplane-host-agent" pkgs.backplane-host-agent
         // optionalAvailablePackage true "code-server-latest" pkgs.code-server-latest
         // optionalAvailablePackage true "ollama" pkgs.ollama
         // optionalAvailablePackage isX86Linux "ollama-rocm" pkgs.ollama-rocm
