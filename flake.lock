@@ -34,6 +34,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-intel-darwin": {
+      "locked": {
+        "lastModified": 1796876258,
+        "narHash": "sha256-O+4lxq14vBAU+iti4MnbOdHc6V+A7cNn3P/DCoittd4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "913fe120fd118f7529a75461e2d050a6ce7339a4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-26.05-darwin",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
@@ -45,19 +61,20 @@
         "flake-utils": "flake-utils",
         "nixpkgs": [
           "nixpkgs"
-        ]
+        ],
+        "nixpkgs-intel-darwin": "nixpkgs-intel-darwin"
       },
       "locked": {
-        "lastModified": 1795997743,
-        "narHash": "sha256-drH2P1NLSTqC5sZWzKGqD2sAeE4HmXhGoLlgfsIRDzk=",
+        "lastModified": 1796946609,
+        "narHash": "sha256-wOAOMELsAZxE0tlnXfR/UMVQ1ULj01uWsr2ueqOQ68E=",
         "owner": "gsmlg-dev",
         "repo": "secrethub",
-        "rev": "dd35895b579a0bc90d8fe04551ad66e406975879",
+        "rev": "701526096cdbd5656c2fa500aa4e5fd56870f0d6",
         "type": "github"
       },
       "original": {
         "owner": "gsmlg-dev",
-        "ref": "v1.0.0-rc.36",
+        "ref": "v1.0.0-rc.38",
         "repo": "secrethub",
         "type": "github"
       }
