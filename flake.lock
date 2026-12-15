@@ -65,16 +65,16 @@
         "nixpkgs-intel-darwin": "nixpkgs-intel-darwin"
       },
       "locked": {
-        "lastModified": 1796946609,
-        "narHash": "sha256-wOAOMELsAZxE0tlnXfR/UMVQ1ULj01uWsr2ueqOQ68E=",
+        "lastModified": 1797298214,
+        "narHash": "sha256-eJpPXDzL4Bk5/EZmxLwKL5ju1h6qFy4ylFrUTAyYtIo=",
         "owner": "gsmlg-dev",
         "repo": "secrethub",
-        "rev": "701526096cdbd5656c2fa500aa4e5fd56870f0d6",
+        "rev": "32b0ccaa9aa1fd30b709ab867d2db0f1ea04ad07",
         "type": "github"
       },
       "original": {
         "owner": "gsmlg-dev",
-        "ref": "v1.0.0-rc.38",
+        "ref": "v1.0.0-rc.39",
         "repo": "secrethub",
         "type": "github"
       }
