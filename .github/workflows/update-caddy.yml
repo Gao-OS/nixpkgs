@@ -49,6 +49,14 @@ jobs:
           version="${tag#v}"
           current_version="$(grep -Po '^\s*version\s*=\s*"\K[^"]+' "$nix_file")"
 
+          # GitHub's latest endpoint excludes numbered distribution prereleases.
+          # Do not replace a verified build with its older, unmodified base.
+          if [[ "$current_version" == "$version"-gsmlg.* ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Keeping Caddy ${current_version} until the next upstream release"
+            exit 0
+          fi
+
           declare -A hashes
           for arch in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64; do
             asset="caddy_${arch}"
