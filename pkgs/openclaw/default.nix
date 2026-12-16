@@ -22,6 +22,8 @@
   fetchurl,
   nodejs_24,
   makeWrapper,
+  coreutils,
+  gnused,
   jq,
   stdenv,
 }:
@@ -60,6 +62,15 @@ buildNpmPackage rec {
   preConfigure = ''
     jq 'del(.scripts.preinstall, .scripts.prepack, .scripts.prepare, .scripts.postinstall, .scripts.build)' \
       package.json > package.json.tmp && mv package.json.tmp package.json
+
+    # command -p cannot find utilities in the Nix sandbox. Keep lookup independent
+    # of the agent's PATH and retain standard directories for non-Nix containers.
+    # Revisit when the native host installer in openclaw/openclaw#217375 ships.
+    for shim in dist/agent-git-shim-install-*.mjs; do
+      [ -f "$shim" ] || continue
+      substituteInPlace "$shim" --replace-fail 'command -p ' \
+        'PATH=${lib.makeBinPath [ coreutils gnused ]}:/usr/bin:/bin command '
+    done
   '' + lib.optionalString (version == "2026.8.2") ''
     # PATCHED for openclaw@2026.8.2 - see Gao-OS/nixpkgs#34 and upstream
     # openclaw/openclaw#135713 (commit 8c5442c01bb0a529c001b5082d051f61e8e6682d). 2026.8.2 still
