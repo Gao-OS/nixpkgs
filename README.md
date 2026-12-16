@@ -99,6 +99,37 @@ nix run .#code-server-latest -- --help
 }
 ```
 
+## PostgreSQL with Spock
+
+With `overlays.postgresql-spock` and `nixosModules.postgresql-spock`,
+`services.postgresqlSpock` defaults to PostgreSQL 18 for `system.stateVersion`
+26.11 and later. Earlier systems keep PostgreSQL 17. The default Spock
+extension follows the selected PostgreSQL major version (16, 17 or 18).
+
+**Existing clusters need a data migration.** Switching from 17 to 18 changes
+the default data directory from `/var/lib/postgresql/17` to
+`/var/lib/postgresql/18`. NixOS can initialize an empty cluster there.
+Keep the current package pinned until you have verified a backup and rehearsed
+the migration.
+
+For an existing Spock cluster, prefer the [upstream rolling upgrade](https://github.com/pgEdge/spock/blob/v5.0.8/docs/spock_release_notes.md#v50-on-july-15-2025).
+Add PostgreSQL 18 nodes with the same Spock version and unique subscription
+names. Verify data consistency and bidirectional replication, switch traffic,
+then retire the old nodes. In a two-node 17.11 to 18.6 rehearsal with Spock
+5.0.8, `pg_upgrade --check` passed and `pg_upgrade` restored the logical slots,
+but the existing subscriptions lost their replication origins and stopped
+applying changes.
+
+For a standalone `pg_upgrade`, match the old cluster's `SHOW data_checksums`
+setting. PostgreSQL 18 enables checksums by default, so use
+`initdb --no-data-checksums` for the new cluster if the old one reports `off`.
+Run `pg_upgrade --check` with the matching extensions installed.
+
+To select 18 explicitly, set `services.postgresqlSpock.package = pkgs.postgresql_18_spock;`
+without changing `system.stateVersion`. If you override `extensions`, include
+`pkgs.postgresqlPackages_spock.spock_18`. If you override
+`extraSettings.output_plugin_libraries`, include `spock_output`.
+
 ## NixOS Module: OpenClaw
 
 This repo exports a NixOS module for running OpenClaw as a systemd service.

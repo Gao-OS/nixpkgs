@@ -38,6 +38,9 @@ jobs:
       - uses: DeterminateSystems/magic-nix-cache-action@v8
       - name: Build ${{ matrix.package }}
         run: nix build .#${{ matrix.package }}
+      - name: Check Spock module defaults and create a PostgreSQL 18 replication slot
+        if: matrix.package == 'postgresql_18_spock'
+        run: nix build --no-link -L -f tests/postgresql-spock.nix
 
   build-macos:
     name: Build ${{ matrix.package }} (x86_64-darwin)

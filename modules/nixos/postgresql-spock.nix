@@ -10,6 +10,13 @@
 }: let
   cfg = config.services.postgresqlSpock;
 
+  # Older nixpkgs pins predate the output plugin setting and reject it at startup.
+  outputPluginSince = {
+    "16" = "16.15";
+    "17" = "17.11";
+    "18" = "18.6";
+  };
+
   nodeType = lib.types.submodule {
     options = {
       name = lib.mkOption {
@@ -38,19 +45,33 @@ in {
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.postgresql_17_spock;
-      defaultText = lib.literalExpression "pkgs.postgresql_17_spock";
-      description = "Spock-patched PostgreSQL package (postgresql_{16,17,18}_spock).";
+      default =
+        if lib.versionAtLeast config.system.stateVersion "26.11"
+        then pkgs.postgresql_18_spock
+        else pkgs.postgresql_17_spock;
+      defaultText = lib.literalExpression ''
+        if lib.versionAtLeast config.system.stateVersion "26.11"
+        then pkgs.postgresql_18_spock
+        else pkgs.postgresql_17_spock
+      '';
+      description = ''
+        Spock-patched PostgreSQL package (postgresql_{16,17,18}_spock).
+        Changing the major version changes the default data directory.
+        Migrate existing databases before starting the new version.
+      '';
     };
 
     extensions = lib.mkOption {
       type = lib.types.functionTo (lib.types.listOf lib.types.package);
-      default = ps: with pkgs.postgresqlPackages_spock; [spock_17];
-      defaultText = lib.literalExpression "ps: with pkgs.postgresqlPackages_spock; [ spock_17 ]";
+      default = _: [pkgs.postgresqlPackages_spock."spock_${cfg.package.psqlSchema}"];
+      defaultText = lib.literalExpression ''
+        _: [ pkgs.postgresqlPackages_spock."spock_''${config.services.postgresqlSpock.package.psqlSchema}" ]
+      '';
       description = ''
         Function from the PostgreSQL package set to a list of extensions.
-        Use the matching spock_<major> from pkgs.postgresqlPackages_spock.
-        Example: ps: with pkgs.postgresqlPackages_spock; [ spock_17 ] ++ (with ps; [ ip4r pgvector ])
+        The default selects the Spock extension matching the PostgreSQL major version.
+        If overriding this option, include the matching extension, for example
+        `ps: [ pkgs.postgresqlPackages_spock.spock_18 ps.pgvector ]` for PostgreSQL 18.
       '';
     };
 
@@ -98,6 +119,9 @@ in {
           max_replication_slots = 10;
           max_wal_senders = 10;
         }
+        (lib.mkIf (lib.versionAtLeast cfg.package.version outputPluginSince.${cfg.package.psqlSchema}) {
+          output_plugin_libraries = lib.mkDefault "pgoutput, test_decoding, spock_output";
+        })
         cfg.extraSettings
       ];
     };
