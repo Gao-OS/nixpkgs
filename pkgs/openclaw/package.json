@@ -1,6 +1,6 @@
 {
   "name": "openclaw",
-  "version": "2026.12.12",
+  "version": "2026.12.14",
   "openclaw": {
     "updateAdmissionProtocol": 1,
     "updatePreflightProtocol": 1,
@@ -1841,7 +1841,7 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@modelcontextprotocol/server": "2.4.0",
     "@mozilla/readability": "0.6.0",
-    "@openclaw/ai": "2026.12.12",
+    "@openclaw/ai": "2026.12.14",
     "@openclaw/fs-safe": "0.28.2",
     "@openclaw/proc-safe": "0.7.0",
     "@openclaw/proxyline": "0.4.3",
@@ -1878,7 +1878,7 @@
     "minimatch": "10.2.6",
     "node-edge-tts": "1.2.12",
     "npm": "12.2.1",
-    "openai": "7.65.0",
+    "openai": "7.68.0",
     "p-limit": "7.3.3",
     "p-map": "7.1.1",
     "parse5": "8.0.1",
@@ -1915,7 +1915,7 @@
     "solid-js": "2.0.5",
     "@aws-sdk/client-s3": "3.1161.0",
     "quickjs-wasi": "3.7.0",
-    "@openai/codex": "0.177.4",
+    "@openai/codex": "0.178.0",
     "@github/copilot-sdk": "1.0.34",
     "@opentelemetry/api": "1.9.1",
     "@opentelemetry/api-logs": "0.223.0",
@@ -2049,7 +2049,7 @@
     "tsx": "4.23.15",
     "typescript": "7.1.0-dev.20261028.1",
     "unrun": "0.3.1",
-    "vite": "8.3.5",
+    "vite": "8.3.7",
     "vitest": "5.0.5"
   },
   "optionalDependencies": {
