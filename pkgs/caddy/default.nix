@@ -7,28 +7,28 @@
     if stdenv.hostPlatform.system == "x86_64-linux"
     then {
       name = "linux_amd64";
-      hash = "sha256-RAJKflz4RXEWLZdaTtSBTfKh9HbY3rnjEBWV1UlPKBg=";
+      hash = "sha256-NWnfIORmEhFJf/8nOOgzb4griFdl8Y+jqpdTSjLv5zY=";
     }
     else if stdenv.hostPlatform.system == "aarch64-linux"
     then {
       name = "linux_arm64";
-      hash = "sha256-PeJ1F3IGrXwZRZDsurmuGvAPg1vaJZuCSreKtXqNzqg=";
+      hash = "sha256-FV9nrWitUT3eVgv2ysK4l0yWJpeehoHUqnOSh1vdVXg=";
     }
     else if stdenv.hostPlatform.system == "x86_64-darwin"
     then {
       name = "darwin_amd64";
-      hash = "sha256-PVoPizTEaF9sHo3OOtGs38lU8NK5xbthpKOxwin8XuE=";
+      hash = "sha256-xlnl2w9T0Z6mmIPdOrw2ssWWPMuYzC17DgnXB0ZCAFs=";
     }
     else if stdenv.hostPlatform.system == "aarch64-darwin"
     then {
       name = "darwin_arm64";
-      hash = "sha256-b+POjBPLtgTVtijnL2GyQUJU3smrfKx341Ow+IIJVwA=";
+      hash = "sha256-xq3NKNqXInk3Sx/ttjcfyeC2iYNsAUXVlgQ5+hKBTjo=";
     }
     else throw "Unsupported platform: ${stdenv.hostPlatform.system}";
 in
   stdenv.mkDerivation rec {
     pname = "caddy";
-    version = "2.11.9-gsmlg.1";
+    version = "2.11.9";
 
     src = fetchurl {
       url = "https://github.com/gsmlg-ci/caddy/releases/download/v${version}/caddy_${caddyArch.name}";
