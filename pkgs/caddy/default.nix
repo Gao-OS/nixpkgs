@@ -7,22 +7,22 @@
     if stdenv.hostPlatform.system == "x86_64-linux"
     then {
       name = "linux_amd64";
-      hash = "sha256-JYj00f/8V9vpbI3twgUeJIGevA4igxU4qXVl2/8ulDU=";
+      hash = "sha256-YgwgsDT0j+xkwckshPCC9eyAmg2JxZ6/uR0zADDOSnw=";
     }
     else if stdenv.hostPlatform.system == "aarch64-linux"
     then {
       name = "linux_arm64";
-      hash = "sha256-AT+R9x0QC/kcvsSEbbJ2iFpSCCo3YoyS2eRUHIfiKos=";
+      hash = "sha256-+lLMuUDneFro6NgkAS/buhxpkqzB5ZgAhsbngVoZXLo=";
     }
     else if stdenv.hostPlatform.system == "x86_64-darwin"
     then {
       name = "darwin_amd64";
-      hash = "sha256-bjffVFyPstrV2kXfjL9ANB9cxAmy+TzQVaqR0oqO09Y=";
+      hash = "sha256-iRf28mPlGVFeg4c7BtIKC+qm0KPTIs3aVwvn3duDAA8=";
     }
     else if stdenv.hostPlatform.system == "aarch64-darwin"
     then {
       name = "darwin_arm64";
-      hash = "sha256-TlMLayXZyVQcs5nK3QPnIw5rpg6Rigc4nwlGpkqE2Z8=";
+      hash = "sha256-+oL8zoWaja29SwtzrBeuU+SWqd13/SzQoCPd+mz13n8=";
     }
     else throw "Unsupported platform: ${stdenv.hostPlatform.system}";
 in
@@ -30,8 +30,6 @@ in
     pname = "caddy";
     version = "2.11.9";
 
-    # TODO(upstream): gsmlg-ci/caddy#2 verify split QUIC ClientHellos before
-    # rolling these stable assets out to HTTP/3 forward proxies.
     src = fetchurl {
       url = "https://github.com/gsmlg-ci/caddy/releases/download/v${version}/caddy_${caddyArch.name}";
       hash = caddyArch.hash;
