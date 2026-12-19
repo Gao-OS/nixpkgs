@@ -7,22 +7,22 @@
     if stdenv.hostPlatform.system == "x86_64-linux"
     then {
       name = "linux_amd64";
-      hash = "sha256-NWnfIORmEhFJf/8nOOgzb4griFdl8Y+jqpdTSjLv5zY=";
+      hash = "sha256-qb5b39lyr3n+ysj+Of3rhYGFlm62qUg2aNVQZK23pTo=";
     }
     else if stdenv.hostPlatform.system == "aarch64-linux"
     then {
       name = "linux_arm64";
-      hash = "sha256-FV9nrWitUT3eVgv2ysK4l0yWJpeehoHUqnOSh1vdVXg=";
+      hash = "sha256-yHSs5aYmwyvZRJ+r7lSIAAfDKoYAPqkxFdftK/hv02I=";
     }
     else if stdenv.hostPlatform.system == "x86_64-darwin"
     then {
       name = "darwin_amd64";
-      hash = "sha256-xlnl2w9T0Z6mmIPdOrw2ssWWPMuYzC17DgnXB0ZCAFs=";
+      hash = "sha256-1Zzvn/Uesmkr3ZKPOVpvocVbZ7e+3MRktuZy7yiRxjI=";
     }
     else if stdenv.hostPlatform.system == "aarch64-darwin"
     then {
       name = "darwin_arm64";
-      hash = "sha256-xq3NKNqXInk3Sx/ttjcfyeC2iYNsAUXVlgQ5+hKBTjo=";
+      hash = "sha256-oCvKWq1EjUfgyTNuZ7krXXvovyxCQcQivPKXBEdUmqc=";
     }
     else throw "Unsupported platform: ${stdenv.hostPlatform.system}";
 in
@@ -53,9 +53,24 @@ in
       cmp "$src" "$out/bin/caddy"
       "$out/bin/caddy" list-modules > modules
       grep -Fx http.handlers.forward_proxy modules
+      grep -Fx http.handlers.proxy_client modules
+      grep -Fx http.handlers.proxy_pac modules
+      grep -Fx http.handlers.proxy_server modules
       grep -Fx tls.client_auth.verifier.secrethub_client_auth modules
       grep -Fx http.handlers.secrethub_client_auth modules
       ${lib.optionalString stdenv.hostPlatform.isLinux "grep -Fx http.handlers.secrethub_http_auth modules"}
+      "$out/bin/caddy" validate --config - --adapter caddyfile <<'EOF'
+      http://:3128 {
+        bind 127.0.0.1
+        proxy_client {
+          trusted_clients 127.0.0.1/32
+          allowed_http_ports 80 1025-65535
+          allowed_connect_ports 443
+          denied_destination_cidrs 127.0.0.0/8 ::1/128
+          upstream http://127.0.0.1:3225
+        }
+      }
+      EOF
       runHook postInstallCheck
     '';
 
