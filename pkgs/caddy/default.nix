@@ -7,29 +7,31 @@
     if stdenv.hostPlatform.system == "x86_64-linux"
     then {
       name = "linux_amd64";
-      hash = "sha256-u4Q3A0ZR/U09XWGIAW4EvH5VWj/Qw2q7GjVV17nj8ho=";
+      hash = "sha256-JYj00f/8V9vpbI3twgUeJIGevA4igxU4qXVl2/8ulDU=";
     }
     else if stdenv.hostPlatform.system == "aarch64-linux"
     then {
       name = "linux_arm64";
-      hash = "sha256-dRmfPo4nCxshEDMlkzF1GXLSTvASc2GitVi76PTVokM=";
+      hash = "sha256-AT+R9x0QC/kcvsSEbbJ2iFpSCCo3YoyS2eRUHIfiKos=";
     }
     else if stdenv.hostPlatform.system == "x86_64-darwin"
     then {
       name = "darwin_amd64";
-      hash = "sha256-75rPTHk7hi50WkBSmDfVj+tKcslz9axwDIQbTl2q/n0=";
+      hash = "sha256-bjffVFyPstrV2kXfjL9ANB9cxAmy+TzQVaqR0oqO09Y=";
     }
     else if stdenv.hostPlatform.system == "aarch64-darwin"
     then {
       name = "darwin_arm64";
-      hash = "sha256-fsxIRgJJu91bgXXQWLvLjyUxxxRB7dwkMAmbkY83dm8=";
+      hash = "sha256-TlMLayXZyVQcs5nK3QPnIw5rpg6Rigc4nwlGpkqE2Z8=";
     }
     else throw "Unsupported platform: ${stdenv.hostPlatform.system}";
 in
   stdenv.mkDerivation rec {
     pname = "caddy";
-    version = "2.11.9-gsmlg.3";
+    version = "2.11.9";
 
+    # TODO(upstream): gsmlg-ci/caddy#2 verify split QUIC ClientHellos before
+    # rolling these stable assets out to HTTP/3 forward proxies.
     src = fetchurl {
       url = "https://github.com/gsmlg-ci/caddy/releases/download/v${version}/caddy_${caddyArch.name}";
       hash = caddyArch.hash;

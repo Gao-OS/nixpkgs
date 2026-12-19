@@ -41,28 +41,21 @@ jobs:
             "https://api.github.com/repos/gsmlg-ci/caddy/releases/latest")"
 
           tag="$(jq -r '.tag_name' <<< "$release_json")"
-          if [ -z "$tag" ] || [ "$tag" = "null" ]; then
-            echo "::error::Failed to read latest gsmlg-ci/caddy release tag"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a stable gsmlg-ci/caddy release tag (vX.Y.Z)"
             exit 1
           fi
 
           version="${tag#v}"
           current_version="$(grep -Po '^\s*version\s*=\s*"\K[^"]+' "$nix_file")"
 
-          # GitHub's latest endpoint excludes numbered distribution prereleases.
-          # Do not replace a verified build with its older, unmodified base.
-          if [[ "$current_version" == "$version"-gsmlg.* ]]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Keeping Caddy ${current_version} until the next upstream release"
-            exit 0
-          fi
-
+          # A stable tag can be republished with new binaries. Always compare all four hashes.
           declare -A hashes
           for arch in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64; do
             asset="caddy_${arch}"
             digest="$(jq -r --arg asset "$asset" '.assets[] | select(.name == $asset) | .digest' <<< "$release_json")"
-            if [ -z "$digest" ] || [ "$digest" = "null" ]; then
-              echo "::error::Release ${tag} does not contain a digest for asset ${asset}"
+            if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::Release ${tag} has no valid SHA-256 digest for asset ${asset}"
               exit 1
             fi
 
@@ -84,10 +77,12 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Caddy is up to date (${current_version})"
           else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-            echo "version=${version}" >> "$GITHUB_OUTPUT"
-            echo "current_version=${current_version}" >> "$GITHUB_OUTPUT"
-            echo "Caddy update detected: ${current_version} -> ${version}"
+            {
+              echo "skip=false"
+              echo "version=${version}"
+              echo "current_version=${current_version}"
+            } >> "$GITHUB_OUTPUT"
+            echo "Updating Caddy ${version} and its asset hashes"
           fi
 
       - name: Commit and push
