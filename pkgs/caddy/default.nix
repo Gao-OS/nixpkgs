@@ -7,22 +7,22 @@
     if stdenv.hostPlatform.system == "x86_64-linux"
     then {
       name = "linux_amd64";
-      hash = "sha256-o35yj6n9zShT6XHyaIW/Y8/q+cfn6b+phGEC9BB7B1k=";
+      hash = "sha256-Nj7MKFd9Ca7Ww+N+CbkWRZxVwLieY+Xl2T4Zz3kMyFc=";
     }
     else if stdenv.hostPlatform.system == "aarch64-linux"
     then {
       name = "linux_arm64";
-      hash = "sha256-3USt5vbIQJe5XDV9i1tbIs8SFR27N+tvgSjFWpE8UX0=";
+      hash = "sha256-zJIHq+03b/E5/MgUlTHomrPk+jV+iplImED3TA2MEN8=";
     }
     else if stdenv.hostPlatform.system == "x86_64-darwin"
     then {
       name = "darwin_amd64";
-      hash = "sha256-WETE+Z5VxLZaKHT6rpHWmtSoLdw0K9OZRJF1JrBG8XU=";
+      hash = "sha256-zKZ825Y7DaLppVepCFK56YzGT2Wf0SgODWydzQ6OmWM=";
     }
     else if stdenv.hostPlatform.system == "aarch64-darwin"
     then {
       name = "darwin_arm64";
-      hash = "sha256-BQTeiDQ1PxirAngZU7j7FBvoi5R+FCYW4xI8h2AvEtQ=";
+      hash = "sha256-621raQwWaex/T5es+yMy5PMfX3gEtxuHOv7riB0DPTI=";
     }
     else throw "Unsupported platform: ${stdenv.hostPlatform.system}";
 in
@@ -53,6 +53,9 @@ in
       cmp "$src" "$out/bin/caddy"
       "$out/bin/caddy" list-modules > modules
       grep -Fx layer4.matchers.quic modules
+      grep -Fx vpn modules
+      grep -Fx http.handlers.vpn modules
+      grep -Fx caddy.packetconns.vpn modules
       grep -Fx http.handlers.forward_proxy modules
       grep -Fx http.handlers.proxy_client modules
       grep -Fx http.handlers.proxy_pac modules
@@ -60,6 +63,24 @@ in
       grep -Fx tls.client_auth.verifier.secrethub_client_auth modules
       grep -Fx http.handlers.secrethub_client_auth modules
       ${lib.optionalString stdenv.hostPlatform.isLinux "grep -Fx http.handlers.secrethub_http_auth modules"}
+      # A previous build with the same Caddy version only supported Token.
+      "$out/bin/caddy" adapt --config - --adapter caddyfile > /dev/null <<'EOF'
+      {
+        vpn {
+          server test {
+            server_names vpn.example.test
+            auth_mode mtls
+            client_ca_file nodes-ca.pem
+            identity laptop {
+              client_dns_name laptop.nodes.example.test
+              modes tcp
+              allowed_cidrs 192.0.2.0/24
+              allowed_ports 443
+            }
+          }
+        }
+      }
+      EOF
       "$out/bin/caddy" validate --config - --adapter caddyfile <<'EOF'
       http://:3128 {
         bind 127.0.0.1
