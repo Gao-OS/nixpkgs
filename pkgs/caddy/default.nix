@@ -7,22 +7,22 @@
     if stdenv.hostPlatform.system == "x86_64-linux"
     then {
       name = "linux_amd64";
-      hash = "sha256-Nj7MKFd9Ca7Ww+N+CbkWRZxVwLieY+Xl2T4Zz3kMyFc=";
+      hash = "sha256-IHiSeoQweo1x73lRwmZecb/FGRfSXl9sFmh4wr8I0Co=";
     }
     else if stdenv.hostPlatform.system == "aarch64-linux"
     then {
       name = "linux_arm64";
-      hash = "sha256-zJIHq+03b/E5/MgUlTHomrPk+jV+iplImED3TA2MEN8=";
+      hash = "sha256-+/gZO1lP3rnJLsR+k0EqKz4h05Mk4ApG8mCyJiC2i8s=";
     }
     else if stdenv.hostPlatform.system == "x86_64-darwin"
     then {
       name = "darwin_amd64";
-      hash = "sha256-zKZ825Y7DaLppVepCFK56YzGT2Wf0SgODWydzQ6OmWM=";
+      hash = "sha256-XbQQdWpOrJU6+Nst/zrqsJDlwZRgrRdV2qhnPcbgzuU=";
     }
     else if stdenv.hostPlatform.system == "aarch64-darwin"
     then {
       name = "darwin_arm64";
-      hash = "sha256-621raQwWaex/T5es+yMy5PMfX3gEtxuHOv7riB0DPTI=";
+      hash = "sha256-thl9ebIMablCdalMEAR2DLzMGgZ77T8bhMRovicZ4mc=";
     }
     else throw "Unsupported platform: ${stdenv.hostPlatform.system}";
 in
