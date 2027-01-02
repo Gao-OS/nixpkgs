@@ -30,20 +30,20 @@
 
 buildNpmPackage rec {
   pname = "openclaw";
-  version = "2026.12.17";
+  version = "2026.12.27";
 
   # Use the pre-built npm registry tarball. OpenClaw's build from source
   # requires pnpm, tsdown, and a complex multi-stage pipeline. The npm
   # tarball ships pre-compiled dist/ and is the official release artifact.
   src = fetchurl {
     url = "https://registry.npmjs.org/${pname}/-/${pname}-${version}.tgz";
-    hash = "sha256-DcOAjVHhwm6GDDL9djuUSfwU+OlR5oMUHGzdGIoX9mM=";
+    hash = "sha256-RAv967hrey2ye2tWlGXIyzxtzFaHO7sAv6VPPkC2yPM=";
   };
 
   sourceRoot = "package";
 
   # Generated from package-lock.json (see update instructions above)
-  npmDepsHash = "sha256-c53wzZVFAeIWTMAbZGYI8/gAPkS5WW7eExP94dAef/k=";
+  npmDepsHash = "sha256-ugh7Mb/AT/v0qJvYSt3z0g5XCLQFEj7ZZeI7fQKnDnU=";
 
   nativeBuildInputs = [ makeWrapper jq ];
 
